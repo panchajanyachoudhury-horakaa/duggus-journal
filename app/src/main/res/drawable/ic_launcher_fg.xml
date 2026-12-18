@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 8x7 pixel toad, 7-unit cells, centred -->
+    <path android:fillColor="#B8F03E" android:pathData="M33,30h7v7h-7zM68,30h7v7h-7zM26,37h21v7h-21zM61,37h21v7h-21zM26,44h56v14h-56zM26,58h7v7h-7zM75,58h7v7h-7zM33,65h7v7h-7zM68,65h7v7h-7zM40,65h28v-7h-28z"/>
+    <path android:fillColor="#EEFFC2" android:pathData="M33,58h42v7h-42zM40,65h28v7h-28z"/>
+    <path android:fillColor="#10141C" android:pathData="M33,37h7v7h-7zM68,37h7v7h-7z"/>
+    <path android:fillColor="#FF9A4A" android:pathData="M26,79h56v4h-56z"/>
+</vector>
