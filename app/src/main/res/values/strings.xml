@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Duggu\'s Journal</string>
     <string name="watch_desc">Lets Duggu\'s Journal note the YouTube videos you watch and the websites you open, so your parents can see them in your evening log. It never reads what you type.</string>
     <string name="watch_summary">Shows your YouTube and website history in the evening log for your parents.</string>
 </resources>

@@ -49,7 +49,7 @@ object Updater {
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong("lastCheck", 0) < CHECK_EVERY_MS) return available.value
         val r = runCatching {
-            val c = get(base + "version.json?t=$now")
+            val c = get(base + BuildConfig.UPDATE_FILE + "?t=$now")
             c.inputStream.bufferedReader().use { parse(it.readText()) }
         }.getOrNull() ?: return available.value
         prefs.edit().putLong("lastCheck", now).apply()
@@ -57,7 +57,7 @@ object Updater {
         return available.value
     }
 
-    /** True when Android lets Duggu's Journal update itself without asking (it installed the last update itself). */
+    /** True when Android lets the app update itself without asking (it installed the last update itself). */
     fun canUpdateSilently(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < 31) return false
         val installer = runCatching { ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName }.getOrNull()
@@ -67,7 +67,7 @@ object Updater {
     /** Downloads and installs. Call off the main thread. Returns false if the child must first allow installs. */
     fun install(ctx: Context, r: Release): Boolean {
         if (!ctx.packageManager.canRequestPackageInstalls()) {
-            status.value = "First let Duggu's Journal install its own updates: switch on \"Allow from this source\", come back and tap Update again."
+            status.value = "First let this app install its own updates: switch on \"Allow from this source\", come back and tap Update again."
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return false
         }

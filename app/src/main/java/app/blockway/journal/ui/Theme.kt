@@ -1,5 +1,6 @@
 package app.blockway.journal.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -144,3 +145,25 @@ fun SectionTitle(text: String, right: String? = null, rightColor: Color = C.mute
 fun Long.color() = Color(this)
 
 fun timeLabel(h: Int, m: Int): String = "%d:%02d %s".format(if (h % 12 == 0) 12 else h % 12, m, if (h < 12) "am" else "pm")
+
+@Composable
+fun PinPad(pin: String, error: Boolean = false, onChange: (String) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.semantics { contentDescription = "${pin.length} of 4 digits entered" }) {
+            repeat(4) { i -> Box(Modifier.size(18.dp).clip(CircleShape).background(if (i < pin.length) (if (error) C.orange else C.lime) else C.border)) }
+        }
+        listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "⌫")).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { k ->
+                    if (k.isEmpty()) Spacer(Modifier.size(72.dp, 56.dp))
+                    else Box(Modifier.size(72.dp, 56.dp).clip(Shape).background(C.card).border(2.dp, C.border, Shape)
+                        .clickable(role = Role.Button) {
+                            if (k == "⌫") onChange(pin.dropLast(1)) else if (pin.length < 4) onChange(pin + k)
+                        }.semantics { contentDescription = if (k == "⌫") "Delete" else k }, contentAlignment = Alignment.Center) {
+                        T(k, head(24.sp))
+                    }
+                }
+            }
+        }
+    }
+}

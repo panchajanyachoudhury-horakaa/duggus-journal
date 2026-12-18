@@ -47,10 +47,6 @@ fun CampScreen(s: AppState, nav: Nav) {
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(44.dp).clip(Shape).clickable(role = Role.Button) { nav.go(Screen.Parent()) }
-                            .semantics { contentDescription = "Grown-ups area" }, contentAlignment = Alignment.Center) {
-                            LockIcon(C.muted)
-                        }
                         Box(Modifier.background(C.lime, Shape).padding(horizontal = 10.dp, vertical = 3.dp)) {
                             T("Level ${Game.level(s.xp)}", head(16.sp, C.bg))
                         }
@@ -63,24 +59,11 @@ fun CampScreen(s: AppState, nav: Nav) {
             if (!app.blockway.journal.email.DigestSender.isConfigured(ctx)) {
                 Panel(border = C.orange) {
                     T("Your evening log can't be sent yet", head(18.sp, C.orange))
-                    T("Connect the email so your parents get your log.", body(14.sp, 700, C.muted))
-                    BigButton("Connect email", color = C.orange, edge = C.orangeDark, height = 48.dp) { nav.go(Screen.Connect) }
+                    T("Your parent needs to finish the email setup in Journal Master. Then tap Update when it appears here.", body(14.sp, 700, C.muted))
                 }
             }
 
-            val update by app.blockway.journal.update.Updater.available.collectAsState()
-            val updStatus by app.blockway.journal.update.Updater.status.collectAsState()
-            val updBusy by app.blockway.journal.update.Updater.busy.collectAsState()
-            update?.let { r ->
-                Panel(border = C.blue, bg = C.blueBg) {
-                    T("New Duggu's Journal ${r.versionName}!", head(18.sp, C.blue))
-                    if (r.notes.isNotBlank()) T(r.notes, body(14.sp, 700))
-                    updStatus?.let { T(it, body(13.sp, 700, C.muted)) }
-                    BigButton(if (updBusy) "Updating..." else "Update now", color = C.blue, edge = Color(0xFF2D7FAA), height = 48.dp, enabled = !updBusy) {
-                        Thread { app.blockway.journal.update.Updater.install(ctx, r) }.start()
-                    }
-                }
-            }
+            UpdateCard(s)
 
             if (boost != null) {
                 Panel(border = C.blue, bg = C.blueBg) {
@@ -170,6 +153,7 @@ fun CampScreen(s: AppState, nav: Nav) {
                     T("Your parents see it at ${timeLabel(st.sendHour, st.sendMinute)}", body(12.sp, 700, C.muted))
                 }
             }
+            CheckForUpdates()
         }
         TabBar(Screen.Camp, nav)
     }

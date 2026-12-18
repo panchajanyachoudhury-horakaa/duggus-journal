@@ -14,14 +14,6 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-// Family settings built into the APK: preset.properties (never committed) holds
-// accounts (role|name|email|salt|pinHash;...), parentEmail, senderEmail and appPassword. Without it the app asks for everything on first run.
-val presetProps = Properties().apply {
-    val f = rootProject.file("preset.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-fun preset(key: String) = "\"" + presetProps.getProperty(key, "").replace("\"", "") + "\""
-
 android {
     namespace = "app.blockway.journal"
     compileSdk = 36
@@ -30,14 +22,30 @@ android {
         applicationId = "app.blockway.journal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4"
-        // Where updates come from: <owner>/<repo> holding Blockway.apk and version.json on main.
+        // Where updates and family settings come from: <owner>/<repo> on GitHub, branch main.
         buildConfigField("String", "UPDATE_REPO", "\"panchajanyachoudhury-horakaa/duggus-journal\"")
-        buildConfigField("String", "PRESET_PARENT_EMAIL", preset("parentEmail"))
-        buildConfigField("String", "PRESET_SENDER_EMAIL", preset("senderEmail"))
-        buildConfigField("String", "PRESET_ACCOUNTS", preset("accounts"))
-        buildConfigField("String", "PRESET_APP_PASSWORD", preset("appPassword"))
+    }
+
+    // Two apps from one codebase: Reeyansh's journal, and the parents' Journal Master that controls it.
+    flavorDimensions += "role"
+    productFlavors {
+        create("kid") {
+            dimension = "role"
+            versionCode = 6
+            versionName = "1.5"
+            resValue("string", "app_name", "Duggu\\'s Journal")
+            buildConfigField("boolean", "IS_MASTER", "false")
+            buildConfigField("String", "UPDATE_FILE", "\"version.json\"")
+        }
+        create("master") {
+            dimension = "role"
+            applicationIdSuffix = ".master"
+            versionCode = 1
+            versionName = "1.0"
+            resValue("string", "app_name", "Journal Master")
+            buildConfigField("boolean", "IS_MASTER", "true")
+            buildConfigField("String", "UPDATE_FILE", "\"master.json\"")
+        }
     }
 
     signingConfigs {

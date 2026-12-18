@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +33,6 @@ sealed class Screen {
     data object Journal : Screen()
     data object ScreenTime : Screen()
     data object Workshop : Screen()
-    data class Parent(val unlocked: Boolean = false) : Screen()
-    data object Connect : Screen()
 }
 
 data class Celebration(val title: String, val line: String, val color: Color, val cubes: Int, val levelUp: Int? = null)
@@ -55,24 +54,16 @@ fun BlockwayRoot(store: Store) {
             store = store,
         )
     }
-    // Right after first-run setup, take the grown-up straight to email setup.
-    var wasOnboarded by remember { mutableStateOf(state.onboarded) }
-    LaunchedEffect(state.onboarded) {
-        if (state.onboarded && !wasOnboarded && !isPreset) stack = listOf(Screen.Camp, Screen.Parent(unlocked = true))
-        wasOnboarded = state.onboarded
-    }
     val screen = stack.last()
     BackHandler(enabled = stack.size > 1) { nav.back() }
 
     Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding().imePadding()) {
-        val accounts = state.settings.accounts
+        val relogin by app.blockway.journal.family.KidSync.needsLogin.collectAsState()
         if (!state.onboarded) Onboarding(store)
-        else if (accounts.isNotEmpty() && state.session.isBlank() && screen !is Screen.Parent)
-            LoginScreen(state, accounts, "Who's playing?") { a ->
-                if (a.isChild) {
-                    store.update { it.copy(session = a.email) }
-                    welcomeEmail(ctx)
-                } else stack = listOf(Screen.Camp, Screen.Parent(unlocked = true))
+        else if (state.kidUser.isBlank() || relogin)
+            Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                KidLogin(again = state.kidUser.isNotBlank()) { welcomeEmail(ctx) }
             }
         else when (screen) {
             Screen.Camp -> CampScreen(state, nav)
@@ -81,8 +72,6 @@ fun BlockwayRoot(store: Store) {
             Screen.Journal -> JournalScreen(state, nav)
             Screen.ScreenTime -> ScreenTimeScreen(state, nav)
             Screen.Workshop -> WorkshopScreen(state, nav)
-            is Screen.Parent -> ParentScreen(state, nav, screen.unlocked)
-            Screen.Connect -> ConnectScreen(nav)
         }
         party?.let { CelebrationOverlay(it) { party = null } }
     }

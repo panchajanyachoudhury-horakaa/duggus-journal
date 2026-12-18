@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Journal Master runs on a parent's phone: it needs none of the watching, screen-time or alarm parts. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+    <application>
+        <service android:name="app.blockway.journal.watch.WatchService" tools:node="remove" />
+        <service android:name="app.blockway.journal.alarms.DigestRetryJob" tools:node="remove" />
+        <receiver android:name="app.blockway.journal.alarms.DigestAlarmReceiver" tools:node="remove" />
+        <receiver android:name="app.blockway.journal.alarms.TripEndReceiver" tools:node="remove" />
+        <receiver android:name="app.blockway.journal.alarms.BootReceiver" tools:node="remove" />
+    </application>
+</manifest>

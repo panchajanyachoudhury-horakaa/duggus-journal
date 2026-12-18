@@ -31,8 +31,8 @@ object DigestSender {
         val store = Store.get(ctx)
         val s = store.value
         if (!test && s.digests[date.toString()]?.ok == true) return null
-        if (!isConfigured(ctx)) return "Email isn't set up yet (Grown-ups area)."
-        val password = Secrets.appPassword(ctx) ?: return "The saved app password can't be read. Enter it again in the Grown-ups area."
+        if (!isConfigured(ctx)) return "Email isn't set up yet (Journal Master)."
+        val password = Secrets.appPassword(ctx) ?: return "The saved app password can't be read. Send it again from Journal Master."
         val recipients = s.settings.parentEmails.map { it.trim() }.filter { it.isNotBlank() }
         val usage = runCatching { ScreenTime.day(ctx, date) }.getOrNull()
         val week = runCatching { ScreenTime.week(ctx, date) }.getOrDefault(emptyList())
@@ -45,6 +45,7 @@ object DigestSender {
         val error = runCatching { Smtp().send(s.settings.senderEmail.trim(), password, recipients, message) }
             .exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
         if (!test) store.update { it.copy(digests = (it.digests + (date.toString() to DigestStatus(error == null, System.currentTimeMillis(), error ?: ""))).toList().takeLast(60).toMap()) }
+        if (!test && error == null) runCatching { app.blockway.journal.family.KidSync.upload(ctx, force = true) }
         return error
     }
 

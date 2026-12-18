@@ -67,6 +67,7 @@ object Json {
         }
         put("lastBackup", s.lastBackup)
         put("session", s.session)
+        put("kidUser", s.kidUser); put("familyRev", s.familyRev); put("restoreId", s.restoreId)
         put("history", JSONArray(s.history.map {
             JSONObject().put("date", it.date).put("kind", it.kind).put("label", it.label).put("at", it.at)
         }))
@@ -137,6 +138,7 @@ object Json {
             },
             lastBackup = o.optString("lastBackup"),
             session = o.optString("session"),
+            kidUser = o.optString("kidUser"), familyRev = o.optLong("familyRev"), restoreId = o.optString("restoreId"),
             history = o.optJSONArray("history").objs().map {
                 WatchItem(it.getString("date"), it.getString("kind"), it.getString("label"), it.optLong("at"))
             },

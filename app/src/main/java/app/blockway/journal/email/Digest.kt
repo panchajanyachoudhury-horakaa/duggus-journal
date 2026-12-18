@@ -18,7 +18,7 @@ object Digest {
         "Ask him to teach you the topic he rated highest today. Explaining it out loud makes it stick.",
         "For any topic rated \"Lost in the cave\", ten minutes together before tomorrow's recall quest goes a long way.",
         "Ask about what pulled him off track without blame, and agree one small change together.",
-        "A Boost from the Grown-ups area on his phone is a nice surprise for a good effort day.",
+        "A Boost from Journal Master is a nice surprise for a good effort day.",
     )
 
     fun build(s: AppState, date: LocalDate, usage: DayUsage?, week: List<DayUsage?>, includeWeek: Boolean, historyOn: Boolean = true): Mail {

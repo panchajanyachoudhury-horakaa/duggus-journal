@@ -120,6 +120,9 @@ data class AppState(
     val lastBackup: String = "",
     val session: String = "",          // email of the child signed in on this phone
     val history: List<WatchItem> = emptyList(),
+    val kidUser: String = "",          // username he logged in with; blank = not logged in
+    val familyRev: Long = 0,           // the last Journal Master settings he accepted
+    val restoreId: String = "",        // the last progress restore Journal Master sent that was put back
 ) {
     fun subject(id: Int): Subject = subjects.firstOrNull { it.id == id } ?: subjects.first()
 }

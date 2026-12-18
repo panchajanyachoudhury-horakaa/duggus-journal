@@ -46,6 +46,26 @@ object Secrets {
 
     fun hasAppPassword(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains("pw")
 
+    fun clearAppPassword(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("iv").remove("pw").apply()
+
+    // ---- Any other secret, by name (the family key, GitHub token, Journal Master's own data) ----
+    fun put(ctx: Context, name: String, value: String?) {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        if (value == null) { p.remove("iv_$name").remove("v_$name").apply(); return }
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
+        val enc = c.doFinal(value.toByteArray())
+        p.putString("iv_$name", Base64.encodeToString(c.iv, Base64.NO_WRAP))
+            .putString("v_$name", Base64.encodeToString(enc, Base64.NO_WRAP)).commit()
+    }
+
+    fun get(ctx: Context, name: String): String? = runCatching {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val iv = Base64.decode(p.getString("iv_$name", null) ?: return null, Base64.NO_WRAP)
+        val enc = Base64.decode(p.getString("v_$name", null) ?: return null, Base64.NO_WRAP)
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv)) }
+        String(c.doFinal(enc))
+    }.getOrNull()
+
     // ---- Parent PIN (salted hash; never stored as digits) ----
     fun newSalt(): String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     fun hashPin(pin: String, salt: String): String =

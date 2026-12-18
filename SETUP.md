@@ -1,84 +1,61 @@
 # Duggu's Journal: setup
 
-Duggu's Journal is a study journal that plays like a game. It runs only on his phone and has no accounts, ads or analytics. It connects to two places, both over encrypted connections:
+There are two apps, built from this one codebase and signed with the same key:
 
-- **Gmail**, to send the evening email.
-- **The family's GitHub release repo**, to download updates. It only reads files there; nothing about him is uploaded.
-
-## Two kinds of build
-
-| Build | Who gets it | What it contains |
+| App | Phone | What it does |
 |---|---|---|
-| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: the sign-ins (PINs stored as salted hashes), the parent address, the sending Gmail address and, optionally, its app password. |
-| **Public update APK** | The release repo | No family settings. Settings already on his phone stay through updates. |
+| **Duggu's Journal** (`app.blockway.journal`) | Reeyansh's | The game: trips, the crafting table, quests, journal, screen time, the 8 pm email. He logs in once with a username and password. He has no settings to change. |
+| **Journal Master** (`app.blockway.journal.master`) | A parent's | Controls his app: his login, the email addresses and Gmail app password, homework, boosts, subject names, the screen-time target, restoring progress, and which app version he gets. Shows his day. Locked with a PIN. |
 
-`preset.properties` and the signing key are never committed.
+Neither APK contains any email address, password or PIN, so both can sit in the public release repo.
 
-## What he does on his phone (about 5 minutes)
+## How the two apps talk
 
-1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps**. If Play Protect warns, tap **More details**, then **Install anyway**.
-2. **How to play.** A fun welcome explains the game and wishes him the top score.
-3. **Three switches.**
-   - **Usage access**, so the app can show screen time.
-   - **Your journey** (Accessibility), so the email can list the YouTube videos he watches and the websites he opens. Android only lets him turn this on himself; it can't be done silently. If he later switches it off, the email says so.
-   - **Battery: No restrictions**, plus **Autostart**, so the 8 pm email goes out.
-4. **Who's playing?** He taps his profile and types his PIN. He stays signed in after that.
+Everything goes through this GitHub repo, on `main`:
 
-## Sign-ins
+| File | Written by | Read by |
+|---|---|---|
+| `family/settings.json` | Journal Master (Send) | His app |
+| `family/progress.json` | His app | Journal Master (Today tab) |
+| `version.json` + `DuggusJournal-<version>.apk` | Journal Master (Release) | His app's Update card |
+| `pending.json` | `publish.sh` | Journal Master (Releases tab) |
+| `master.json` + `JournalMaster.apk` | `publish.sh` | Journal Master's own updates |
 
-The family build has one **player** sign-in for him and **grown-up** sign-ins for the parents. Each has a 4-digit PIN, stored only as a salted hash.
+**The family files are encrypted.** Both family files are AES-256-GCM encrypted with a key made from his username and password (PBKDF2-SHA256, 400,000 rounds). The public repo only ever holds scrambled data. The password Journal Master suggests (four words and two digits) is long on purpose, because it is what protects the Gmail app password.
 
-- A grown-up opens the grown-ups area from the lock icon at camp: tap your profile, then type your PIN.
-- To change a PIN, edit `preset.properties` and send a new build.
+**Writing to the repo needs a GitHub token.** Journal Master needs a fine-grained token: repository access to this repo only, with **Contents: Read and write**. If "Progress from his phone" is on, his app gets the same token, encrypted, so it can send his progress back.
 
-## Email
+**Updates wait for him to tap Update.** When a parent presses Send, his app shows an **Updates from your parents** card. Nothing changes until he taps **Update**. New app versions show on the same card, once a parent has tapped **Release** in Journal Master.
 
-The log goes from a sending Gmail account to the parent address, both set in `preset.properties`.
+## Setting up (once)
 
-- **App password included:** if `appPassword` is filled in, sending works straight after install, and the parent gets a "set up" email when he first signs in.
-- **App password left empty:** camp shows a **Connect email** card where he pastes the 16-letter code you send him.
+**On the parent's phone:**
+1. Install `JournalMaster.apk`. Choose a 4-digit PIN.
+2. **Releases tab:** paste the GitHub token, then tap **Save and check**.
+3. **His app tab:**
+   - Fill in his first name and a username, then tap **Make a new password**.
+   - Fill in the parent email addresses, the journal's Gmail address and its 16-letter app password.
+4. Tap **Send to his phone**.
 
-Delete the app password in that Google account to stop sending at any time.
+**On Reeyansh's phone:**
+1. Install `DuggusJournal-<version>.apk`.
+2. He reads how to play, then logs in with his username and password.
+3. He turns on the three switches: Usage access, Your journey (Accessibility), and Battery: No restrictions with Autostart.
 
-## How it works for him
+## Publishing a new version
 
-- **Camp** shows his five companions, one per subject. They grow as he studies and never lose levels.
-- **Trips** are focus timers of 10, 15 or 20 minutes. Leaving the app pauses the trip; turning the screen off doesn't.
-- After a trip comes the **crafting table**. He first writes what he remembers, without looking at his book. Then he rates how well he understands it. Every rating earns the same ore, so he has no reason to fake it.
-- Topics rated low come back as **recall quests**: 1, 2, 3 or 7 days later, depending on the rating.
-- He can earn at most **8 ore a day**. **Boosts** from the grown-ups area are extra and don't count toward that limit.
-- **Journal**: mood, the coolest thing he learned, the hardest part, and what distracted him.
-- **Screen time**: where his phone time went, against the agreed target (2 h by default).
-
-## The evening email
-
-The email includes:
-- his trips, what he wrote and how he rated them;
-- a highlighted box for anything he's lost on;
-- homework, his journal and screen time by app;
-- a weekly summary on Sundays, plus a backup file of his progress.
-
-If the phone is off at 8 pm, the email goes out the next time it's online. Keep the Sunday backups: uninstalling deletes his data, and **Restore from a backup file** in the grown-ups area brings it back.
-
-## Updates
-
-Updates work like Spent: the release repo holds `DuggusJournal.apk` and `version.json` on `main`. When he opens the app, it checks for a newer version.
-
-- **The first update:** a blue **Update now** card appears. He allows "Allow from this source" once, then confirms the update in Android's screen.
-- **After that:** on Android 12 and later, updates install on their own when he opens the app. They never install during a trip.
-
-**To publish:**
-1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Run `./publish.sh <release-repo-checkout> "what's new"`.
+1. Raise `versionCode` and `versionName` for that app (the `kid` or `master` flavor) in `app/build.gradle.kts`.
+2. Run `./publish.sh <release-repo-checkout> kid "what's new"`, or use `master` for Journal Master.
 3. Push the release repo.
 
-The script builds without `preset.properties`. It refuses to publish if it finds an email address in the APK.
+**A new kid version waits** in `pending.json` until a parent taps **Release to him** in Journal Master. Use `--now` only when there is no Journal Master to approve it.
 
-Every update must be signed with the same key (`release.jks` and `keystore.properties`). Keep them private and safe. If they're lost, the app can't update without being reinstalled.
+Every update must be signed with the same key (`release.jks` and `keystore.properties`, never committed). If the key is lost, neither app can be updated without being reinstalled.
 
 ## Trouble
 
-- **The test email fails.** Check that the app password is the 16 letters and that 2-Step Verification is on. Then try again from camp with the **Connect email** card. If it still fails, create a new app password and send it to him.
-- **Usage access is greyed out.** Some Android Go phones block it. From a computer with ADB, run:
-  `adb shell appops set app.blockway.journal GET_USAGE_STATS allow`
-- **The email comes late.** Check Battery: No restrictions and Autostart. The email still goes out when he next opens the app.
+- **"That username or password isn't right":** check them in the His app tab. Usernames ignore capitals; passwords don't.
+- **"Your app isn't set up yet":** press **Send to his phone** in Journal Master.
+- **Changed his password:** his app asks him to log in again the next time it checks. His progress stays.
+- **Today tab says nothing came from his phone:** check that "Progress from his phone" is on and sent. His app sends after he logs in, every half hour while he uses it, and after each evening email.
+- **Usage access is greyed out** (some Android Go phones): `adb shell appops set app.blockway.journal GET_USAGE_STATS allow`
