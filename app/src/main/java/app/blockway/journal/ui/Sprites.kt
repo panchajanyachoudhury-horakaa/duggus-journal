@@ -20,6 +20,9 @@ object Sprites {
         "cub" to listOf(".x....x.", "xxx..xxx", "xxxxxxxx", "xexxxxex", "xxxllxxx", ".xllllx.", "..xxxx.."),
         "owl" to listOf("x......x", "xxxxxxxx", "xllxxllx", "xlexxelx", "xxxllxxx", ".xxxxxx.", "..x..x.."),
         "turtle" to listOf("..xxxx..", ".xllllx.", "xlxllxlx", "xllllllx", "xxxxxxxx", "exx..xxe", ".x....x."),
+        "deer" to listOf("x.x..x.x", ".xx..xx.", "..xxxx..", ".xexxex.", ".xxllxx.", "..xllx..", "..x..x.."),
+        "bunny" to listOf(".xx..xx.", ".xl..lx.", ".xxxxxx.", "xexxxxex", "xxxllxxx", ".xllllx.", "..x..x.."),
+        "bot" to listOf("...ll...", ".xxxxxx.", ".xexxex.", ".xxxxxx.", ".xllllx.", "xxxxxxxx", ".x....x."),
     )
     /** Small badge colours for gear a companion wears. */
     val gearColor = mapOf(

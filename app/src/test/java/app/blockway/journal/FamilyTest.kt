@@ -137,6 +137,18 @@ class FamilyTest {
         assertEquals("both writes went through, the second with the current sha", 2, fake.seen.count { it.startsWith("PUT") })
     }
 
+    @Test fun olderJournalsGetAllEightSubjects() {
+        val old = AppState(subjects = listOf(
+            Subject(0, "Maths", "fox", "Frost fox", 1, 2), Subject(1, "Science", "toad", "Moss toad", 1, 2),
+            Subject(2, "Eng", "cub", "Ember cub", 1, 2), Subject(3, "Hindi", "owl", "Gem owl", 1, 2), Subject(4, "Social St.", "turtle", "Sand turtle", 1, 2)),
+            oreEarned = mapOf(0 to 12))
+        val s = Json.decode(Json.encode(old))
+        assertEquals(listOf("Hindi", "Sanskrit", "Math", "General Science", "Eng", "English Lang", "Social Studies", "Computer"), s.subjects.map { it.name })
+        assertEquals("progress stays with the same subject", 12, s.oreEarned[s.subjects.first { it.name == "Math" }.id])
+        assertEquals(8, DefaultSubjects.map { it.id }.toSet().size)
+        assertTrue(DefaultSubjects.all { app.blockway.journal.ui.Sprites.creatures.containsKey(it.creature) })
+    }
+
     @Test fun suggestedPasswordsAreLongAndVaried() {
         val a = app.blockway.journal.master.MasterStore.suggestPassword()
         assertTrue(a, Regex("[a-z]+-[a-z]+-[a-z]+-[a-z]+-\\d\\d").matches(a))

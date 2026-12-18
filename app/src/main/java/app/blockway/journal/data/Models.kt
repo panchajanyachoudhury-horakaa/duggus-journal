@@ -5,7 +5,7 @@ package app.blockway.journal.data
 data class Subject(
     val id: Int,
     val name: String,
-    val creature: String,      // fox, toad, cub, owl, turtle
+    val creature: String,      // fox, toad, cub, owl, turtle, deer, bunny, bot
     val companionName: String, // child can rename
     val color: Long,
     val light: Long,
@@ -127,10 +127,17 @@ data class AppState(
     fun subject(id: Int): Subject = subjects.firstOrNull { it.id == id } ?: subjects.first()
 }
 
+/** His subjects, in timetable order. Ids 0-4 are the original five, so progress already made stays with the right subject. */
 val DefaultSubjects = listOf(
-    Subject(0, "Maths", "fox", "Frost fox", 0xFF5CC8FF, 0xFFD9F2FF),
-    Subject(1, "Science", "toad", "Moss toad", 0xFFB8F03E, 0xFFEEFFC2),
-    Subject(2, "English", "cub", "Ember cub", 0xFFFF9A4A, 0xFFFFE1C7),
     Subject(3, "Hindi", "owl", "Gem owl", 0xFFB79BFF, 0xFFEBE3FF),
-    Subject(4, "Social St.", "turtle", "Sand turtle", 0xFFFFD95A, 0xFFFFF3C4),
+    Subject(6, "Sanskrit", "deer", "Jade deer", 0xFF3ED9B0, 0xFFCFF7EC),
+    Subject(0, "Math", "fox", "Frost fox", 0xFF5CC8FF, 0xFFD9F2FF),
+    Subject(1, "General Science", "toad", "Moss toad", 0xFFB8F03E, 0xFFEEFFC2),
+    Subject(2, "English Lit", "cub", "Ember cub", 0xFFFF9A4A, 0xFFFFE1C7),
+    Subject(5, "English Lang", "bunny", "Petal bunny", 0xFFFF7EB6, 0xFFFFE0EE),
+    Subject(4, "Social Studies", "turtle", "Sand turtle", 0xFFFFD95A, 0xFFFFF3C4),
+    Subject(7, "Computer", "bot", "Bit bot", 0xFFA9B4C8, 0xFFE6EAF2),
 )
+
+/** Names the first version used; a saved subject still called this gets his real subject name. */
+val OldDefaultNames = mapOf(0 to "Maths", 1 to "Science", 2 to "English", 3 to "Hindi", 4 to "Social St.")

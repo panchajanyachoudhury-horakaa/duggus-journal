@@ -82,8 +82,9 @@ fun CampScreen(s: AppState, nav: Nav) {
 
             Panel {
                 SectionTitle("Your companions", "Open workshop", C.blue) { nav.go(Screen.Workshop) }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    s.subjects.forEachIndexed { i, sub ->
+                s.subjects.chunked(4).forEachIndexed { r, row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEachIndexed { k, sub ->
+                        val i = r * 4 + k
                         val earned = s.oreEarned[sub.id] ?: 0
                         val lv = Game.companionLevel(earned)
                         Column(Modifier.weight(1f).clip(Shape).background(C.bg).clickable { nav.go(Screen.Workshop) }
@@ -95,7 +96,8 @@ fun CampScreen(s: AppState, nav: Nav) {
                             Bar(Game.companionProgress(earned), Color(sub.color), Modifier.padding(horizontal = 6.dp), height = 5.dp, track = C.border)
                         }
                     }
-                }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                } }
                 val next = Game.nextTool(s)
                 Row(Modifier.clip(Shape).background(C.bg).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

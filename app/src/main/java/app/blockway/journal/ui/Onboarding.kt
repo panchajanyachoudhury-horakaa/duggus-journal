@@ -22,8 +22,10 @@ fun Onboarding(store: Store) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 24.dp)) {
-            s.subjects.forEachIndexed { i, sub -> Companion(sub, 1, 6.dp, phase = i) }
+        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            s.subjects.chunked(4).forEachIndexed { r, row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEachIndexed { k, sub -> Companion(sub, 1, 5.dp, phase = r * 4 + k) } }
+            }
         }
         val name = s.settings.childName
         when (step) {
@@ -35,7 +37,7 @@ fun Onboarding(store: Store) {
                     listOf(
                         "⛏️" to "Go on a mining trip: pick a subject, study for 10, 15 or 20 minutes and dig up ore.",
                         "🧠" to "At the crafting table, explain what you learned in your own words. Every honest answer earns the same ore!",
-                        "🦊" to "Your five companions grow with every subject you study. They never get sad if you miss a day.",
+                        "🦊" to "Your eight companions, one for each subject, grow with every subject you study. They never get sad if you miss a day.",
                         "🛠️" to "Spend ore in the workshop to craft gear. Secret recipes unlock as the days go by.",
                         "🔥" to "Light the campfire every evening with your Builder's log.",
                     ).forEach { (icon, line) ->

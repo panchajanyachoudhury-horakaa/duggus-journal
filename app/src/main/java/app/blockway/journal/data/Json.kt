@@ -79,7 +79,12 @@ object Json {
         val subjects = o.optJSONArray("subjects").objs().map {
             Subject(it.getInt("id"), it.getString("name"), it.getString("creature"),
                 it.getString("companionName"), it.getLong("color"), it.getLong("light"))
-        }.ifEmpty { DefaultSubjects }
+        }.let { saved ->
+            DefaultSubjects.map { d ->
+                val mine = saved.firstOrNull { it.id == d.id } ?: return@map d
+                if (mine.name == OldDefaultNames[d.id]) mine.copy(name = d.name) else mine
+            } + saved.filter { s -> DefaultSubjects.none { it.id == s.id } }
+        }
         return AppState(
             onboarded = o.optBoolean("onboarded"),
             installDate = o.optString("installDate"),

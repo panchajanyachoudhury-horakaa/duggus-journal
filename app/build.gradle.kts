@@ -31,8 +31,8 @@ android {
     productFlavors {
         create("kid") {
             dimension = "role"
-            versionCode = 6
-            versionName = "1.5"
+            versionCode = 7
+            versionName = "1.6"
             resValue("string", "app_name", "Duggu\\'s Journal")
             buildConfigField("boolean", "IS_MASTER", "false")
             buildConfigField("String", "UPDATE_FILE", "\"version.json\"")
@@ -40,8 +40,8 @@ android {
         create("master") {
             dimension = "role"
             applicationIdSuffix = ".master"
-            versionCode = 1
-            versionName = "1.0"
+            versionCode = 2
+            versionName = "1.1"
             resValue("string", "app_name", "Journal Master")
             buildConfigField("boolean", "IS_MASTER", "true")
             buildConfigField("String", "UPDATE_FILE", "\"master.json\"")

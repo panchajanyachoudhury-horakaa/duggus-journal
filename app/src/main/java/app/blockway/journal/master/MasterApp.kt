@@ -61,8 +61,10 @@ internal fun PinLock(store: MasterStore, onOpen: () -> Unit) {
     var wrong by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 24.dp)) {
-            DefaultSubjects.forEachIndexed { i, sub -> Companion(sub, 1, 5.dp, phase = i) }
+        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            DefaultSubjects.chunked(4).forEachIndexed { r, row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEachIndexed { k, sub -> Companion(sub, 1, 5.dp, phase = r * 4 + k) } }
+            }
         }
         T("Journal Master", head(30.sp), align = TextAlign.Center)
         T(when {
@@ -275,7 +277,7 @@ private fun SettingsTab(store: MasterStore, s: MasterState) {
         subjects.forEach { sub ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OreCube(Color(sub.color), 18.dp)
-                Field(d.subjectNames[sub.id] ?: "", { v -> edit { it.copy(subjectNames = it.subjectNames + (sub.id to v.take(14))) } },
+                Field(d.subjectNames[sub.id] ?: "", { v -> edit { it.copy(subjectNames = it.subjectNames + (sub.id to v.take(16))) } },
                     Modifier.weight(1f), placeholder = DefaultSubjects.first { it.id == sub.id }.name)
             }
         }

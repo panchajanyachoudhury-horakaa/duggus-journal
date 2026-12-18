@@ -34,15 +34,17 @@ fun WorkshopScreen(s: AppState, nav: Nav) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         BackTitle("Workshop", nav)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            s.subjects.forEach { x ->
-                Column(Modifier.weight(1f).clip(Shape).background(C.card).padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    OreCube(Color(x.color), 14.dp)
-                    T("${s.ore[x.id] ?: 0}", head(20.sp))
-                    T(x.name, body(11.sp, 700, C.muted), maxLines = 1)
+        s.subjects.chunked(4).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+            row.forEach { x ->
+                Column(Modifier.weight(1f).fillMaxHeight().clip(Shape).background(C.card).padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OreCube(Color(x.color), 14.dp); T("${s.ore[x.id] ?: 0}", head(20.sp))
+                    }
+                    T(x.name, body(11.sp, 700, C.muted), maxLines = 2)
                 }
             }
-        }
+            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+        } }
 
         SectionTitle("Craft your gear")
         Game.recipes.forEach { r ->
@@ -75,8 +77,9 @@ fun WorkshopScreen(s: AppState, nav: Nav) {
         }
 
         SectionTitle("Companions")
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            s.subjects.forEachIndexed { i, x ->
+        s.subjects.chunked(4).forEachIndexed { r, row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            row.forEachIndexed { k, x ->
+                val i = r * 4 + k
                 val on = x.id == selected
                 Box(Modifier.weight(1f).clip(Shape).background(if (on) C.card else C.bg).border(2.dp, if (on) Color(x.color) else C.border, Shape)
                     .clickable(role = Role.Tab) { selected = x.id }.semantics { contentDescription = x.companionName }.padding(vertical = 6.dp),
@@ -84,7 +87,8 @@ fun WorkshopScreen(s: AppState, nav: Nav) {
                     Companion(x, Game.companionLevel(s.oreEarned[x.id] ?: 0), 4.dp, phase = i, bob = false, wearing = s.equipped[x.id])
                 }
             }
-        }
+            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+        } }
         Panel {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Companion(sub, lv, 10.dp, wearing = s.equipped[sub.id])
